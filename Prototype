@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SwissWasteAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark: #0D2B1F;
+  --green-mid:  #1A4A31;
+  --green-main: #1E6642;
+  --green-bright:#25A55A;
+  --green-light:#E6F7EE;
+  --green-glow: #4ADE80;
+  --amber:      #F59E0B;
+  --red:        #EF4444;
+  --blue:       #3B82F6;
+  --surface:    #F4F7F5;
+  --card:       #FFFFFF;
+  --border:     #E2EAE5;
+  --text:       #111C16;
+  --muted:      #6B8070;
+  --radius:     14px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font-family:'DM Sans',sans-serif; background:var(--surface); color:var(--text); min-height:100vh; }
+h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+
+/* ANIMATIONS */
+@keyframes spin    { to{transform:rotate(360deg)} }
+@keyframes bounce  { 0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)} }
+@keyframes fadeUp  { from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)} }
+@keyframes pulse   { 0%,100%{opacity:1}50%{opacity:.5} }
+@keyframes shimmer { 0%{background-position:200% 0}100%{background-position:-200% 0} }
+.fade { animation:fadeUp .35s ease forwards; }
+
+/* BUTTON */
+.btn {
+background:var(–green-main);color:white;border:none;border-radius:11px;
+padding:13px 20px;cursor:pointer;font-weight:700;font-size:14px;
+font-family:‘DM Sans’,sans-serif;transition:all .18s;width:100%;
+letter-spacing:.01em;
+}
+.btn:active  { transform:scale(.97); background:var(–green-dark); }
+.btn:disabled{ background:#9CA3AF;cursor:not-allowed;transform:none; }
+.btn-sm { padding:9px 16px;font-size:13px;width:auto; }
+.btn-ghost { background:transparent;color:var(–green-main);border:2px solid var(–green-main); }
+.btn-ghost:active { background:var(–green-light); }
+
+/* CARD */
+.card { background:var(–card);border-radius:var(–radius);border:1px solid var(–border);padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.05); }
+
+/* INPUTS */
+.inp {
+width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(–border);
+font-size:14px;background:white;font-family:‘DM Sans’,sans-serif;color:var(–text);
+outline:none;transition:border-color .2s;
+}
+.inp:focus { border-color:var(–green-main);box-shadow:0 0 0 3px rgba(30,102,66,.1); }
+label { font-size:12px;font-weight:700;color:var(–muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em; }
+
+/* TAG */
+.tag { display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(–green-main);border-radius:2px}
+
+/* TABLE */
+table { width:100%;border-collapse:collapse;font-size:13px; }
+th { padding:9px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(–muted);font-weight:700;border-bottom:1.5px solid var(–border); }
+td { padding:10px 12px;border-bottom:1px solid #F0F4F2;vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#F9FBF9; }
+
+/* PROGRESS BAR */
+.progress-wrap { background:#EEF2EF;border-radius:99px;height:9px;overflow:hidden; }
+.progress-bar  { height:100%;border-radius:99px;transition:width 1s ease; }
+
+/* NAV */
+.nav-btn {
+background:none;border:none;padding:13px 15px;cursor:pointer;font-size:13px;
+font-weight:500;color:var(–muted);border-bottom:3px solid transparent;
+display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .2s;
+font-family:‘DM Sans’,sans-serif;
+}
+.nav-btn.active { font-weight:700;color:var(–green-main);border-bottom-color:var(–green-main); }
+
+/* HEADER */
+.header {
+background:linear-gradient(135deg, var(–green-dark) 0%, var(–green-mid) 100%);
+padding:14px 16px;position:sticky;top:0;z-index:200;
+box-shadow:0 4px 20px rgba(0,0,0,.25);
+}
+
+/* MENU */
+.menu-item {
+display:flex;align-items:center;gap:12px;width:100%;background:transparent;
+border:none;padding:15px 20px;font-size:15px;font-family:‘DM Sans’,sans-serif;
+cursor:pointer;color:rgba(255,255,255,.7);border-left:4px solid transparent;
+transition:all .15s;font-weight:400;
+}
+.menu-item.active { color:white;background:rgba(255,255,255,.08);border-left-color:var(–green-glow);font-weight:700; }
+.menu-item:active { background:rgba(255,255,255,.12); }
+
+/* TYPOGRAPHY */
+h2 { font-size:20px; font-weight:800; letter-spacing:-.3px; }
+h3 { font-size:17px; font-weight:700; letter-spacing:-.2px; }
+h4 { font-size:15px; font-weight:700; }
+p  { line-height:1.6; }
+
+/* BADGE / STATUS */
+.badge { display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.01em; }
+.badge-ok     { background:#DCFCE7;color:#166534; }
+.badge-warn   { background:#FEF9C3;color:#854D0E; }
+.badge-danger { background:#FEE2E2;color:#991B1B; }
+.badge-info   { background:#DBEAFE;color:#1E40AF; }
+
+/* SECTION LABEL */
+.section-label {
+font-size:11px;font-weight:700;text-transform:uppercase;
+letter-spacing:.08em;color:var(–muted);margin-bottom:6px;display:block;
+}
+
+/* INFO BOX */
+.info-box { border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;display:flex;gap:10px;align-items:flex-start; }
+.info-box-green  { background:#E6F7EE;border:1px solid #BBF7D0;color:#1A4A31; }
+.info-box-yellow { background:#FFFBEB;border:1px solid #FDE68A;color:#78350F; }
+.info-box-red    { background:#FEF2F2;border:1px solid #FECACA;color:#991B1B; }
+.info-box-blue   { background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A; }
+
+/* STAT CARD */
+.stat-card { background:var(–card);border-radius:12px;border:1px solid var(–border);padding:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05); }
+.stat-card .stat-icon  { font-size:26px;line-height:1;margin-bottom:6px; }
+.stat-card .stat-value { font-family:‘Syne’,sans-serif;font-size:19px;font-weight:800;color:var(–text);letter-spacing:-.5px; }
+.stat-card .stat-label { font-size:11px;color:var(–muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;font-weight:600; }
+
+/* ALERT ITEM */
+.alert-item { border-radius:12px;padding:14px;margin-bottom:2px; }
+.alert-meta { display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px; }
+.alert-text { font-size:13px;line-height:1.5;margin-bottom:9px; }
+.alert-action { background:rgba(255,255,255,.65);border-radius:7px;padding:7px 11px;font-size:12px;font-weight:700;color:var(–text); }
+
+/* BOTTOM NAV */
+.bottom-nav { position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(–border);display:flex;z-index:150;box-shadow:0 -4px 20px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0); }
+.bottom-nav-item { flex:1;background:none;border:none;padding:10px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:‘DM Sans’,sans-serif;transition:all .15s; }
+.bottom-nav-item .nav-icon  { font-size:20px;transition:all .2s; }
+.bottom-nav-item .nav-label { font-size:9px;font-weight:600;color:var(–muted);text-transform:uppercase;letter-spacing:.04em;transition:all .15s; }
+.bottom-nav-item.active .nav-icon  { font-size:22px; }
+.bottom-nav-item.active .nav-label { color:var(–green-main);font-weight:800; }
+
+/* DIVIDER */
+.divider { border:none;border-top:2px dashed var(–border);margin:16px 0; }
+
+/* ROI BANNER */
+.roi-banner { background:var(–green-dark);border-radius:14px;padding:18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:90px; }
+.roi-item .roi-value { font-family:‘Syne’,sans-serif;font-size:18px;font-weight:900;color:var(–green-glow);letter-spacing:-.5px; }
+.roi-item .roi-label { font-size:11px;color:rgba(255,255,255,.45);margin-top:2px; }
+
+/* SCAN RESULT */
+.result-card { border-radius:14px;padding:18px;border:2.5px solid; }
+.result-grid { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px; }
+.result-field { background:#F4F7F5;border-radius:9px;padding:11px; }
+.result-field-label { font-size:10px;color:var(–muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:3px; }
+.result-field-value { font-size:13px;font-weight:700;color:var(–text); }
+
+/* CHAT BUBBLE */
+.bubble-user { background:var(–green-main);color:white;border-radius:18px 18px 4px 18px;box-shadow:0 2px 8px rgba(30,102,66,.2); }
+.bubble-bot  { background:#F4F7F5;color:var(–text);border-radius:18px 18px 18px 4px;box-shadow:0 1px 3px rgba(0,0,0,.06); }
+
+/* MODULE HEADER */
+.module-header { display:flex;align-items:center;gap:10px;margin-bottom:16px; }
+.module-header h2 { margin:0; }
+.module-header-bar { height:3px;width:40px;background:var(–green-main);border-radius:99px;margin-top:4px; }
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const MODULES = [
+  {id:"scan",  icon:"📸", label:"Scan & Tri"},
+  {id:"f03",   icon:"📋", label:"Plan F03"},
+  {id:"consol",icon:"📊", label:"Consolidation"},
+  {id:"chat",  icon:"🤖", label:"Assistant IA"},
+  {id:"logis", icon:"🚛", label:"Logistique"},
+  {id:"anom",  icon:"⚠️", label:"Anomalies"},
+  {id:"legal", icon:"⚖️", label:"Veille Légale"},
+];
+
+const WASTES = [
+  {type:"Béton / Gravats",    code:"17 01 01",  bin:"Benne BÉTON",             filiere:"Recyclage granulats",          risk:null,            vol:"~4.2 m³",poids:"~6-8 t"},
+  {type:"Bois non traité (A)",code:"17 02 01",  bin:"Benne BOIS A",            filiere:"Valorisation énergétique",     risk:null,            vol:"~3.1 m³",poids:"~0.9-1.5 t"},
+  {type:"Bois traité / peint",code:"17 02 04*", bin:"Benne BOIS B — Spécial",  filiere:"Incinération contrôlée TRIDEL",risk:"⚠️ Déchet spécial",vol:"~2.8 m³",poids:"~0.8-1.4 t"},
+  {type:"Métaux mélangés",    code:"17 04 07",  bin:"Benne MÉTAUX",            filiere:"Recyclage matière — Métalor",  risk:null,            vol:"~1.5 m³",poids:"~3-6 t"},
+  {type:"Plâtre / Gypse",     code:"17 08 02",  bin:"Benne PLÂTRE",            filiere:"Recyclage gypse — Rigips AG",  risk:null,            vol:"~2.2 m³",poids:"~2-4 t"},
+  {type:"Plastiques",         code:"17 02 03",  bin:"Benne PLASTIQUES",        filiere:"Valorisation / Recyclage PRS", risk:null,            vol:"~3.8 m³",poids:"~0.3-0.8 t"},
+  {type:"Amiante lié",        code:"17 06 05*", bin:"⛔ Collecte AMIANTE seule",filiere:"Décharge classe D contrôlée",  risk:"🚨 DANGER — Spécialiste obligatoire",vol:"—",poids:"—"},
+];
+
+const DEMOS = [
+  {label:"Tas de béton",        emoji:"🧱",idx:0,conf:96},
+  {label:"Déchets bois",        emoji:"🪵",idx:1,conf:88},
+  {label:"Ferraille",           emoji:"⚙️",idx:3,conf:94},
+  {label:"Plaques de plâtre",   emoji:"🏗️",idx:4,conf:91},
+  {label:"Matériaux suspects",  emoji:"❓",idx:6,conf:82},
+];
+
+const BORDEREAUX = [
+  {id:"B001",date:"12.01.25",type:"Béton",    qty:"8.2 t", filiere:"Recyclage",       centre:"Gravier SA",ok:true},
+  {id:"B002",date:"15.01.25",type:"Bois A",   qty:"2.1 t", filiere:"Val. énergie",    centre:"TRIDEL",    ok:true},
+  {id:"B003",date:"18.01.25",type:"Métaux",   qty:"1.4 t", filiere:"Recyclage mat.",  centre:"Métalor",   ok:true},
+  {id:"B004",date:"22.01.25",type:"Plâtre",   qty:"3.8 t", filiere:"Recyclage gypse", centre:"Rigips AG", ok:false},
+  {id:"B005",date:"28.01.25",type:"Plastiques",qty:"0.6 t",filiere:"Recyclage",       centre:"PRS SA",    ok:true},
+];
+
+const BENNES = [
+  {id:"A",site:"Lausanne Centre",type:"Béton",  pct:87,next:"Demain 14h",       col:"#EF4444"},
+  {id:"B",site:"Genève Rive",    type:"Bois",   pct:62,next:"Dans 3 jours",     col:"#F59E0B"},
+  {id:"C",site:"Lausanne Centre",type:"Métaux", pct:91,next:"Aujourd'hui 17h",  col:"#EF4444"},
+  {id:"D",site:"Morges ZI",      type:"Mixte",  pct:45,next:"Dans 5 jours",     col:"#25A55A"},
+  {id:"E",site:"Genève Rive",    type:"Plâtre", pct:78,next:"Demain 10h",       col:"#F59E0B"},
+];
+
+const ANOMALIES = [
+  {id:"F2025-044",date:"14.01.25",type:"Béton",  vol:"8m³", fact:"5.1 t", theo:"14–16 t",ecart:-68,fraud:true, action:"Poids facturé anormalement bas. Demandez le ticket de pesée officiel."},
+  {id:"F2025-051",date:"20.01.25",type:"Bois A", vol:"6m³", fact:"2.8 t", theo:"1.8–3.6 t",ecart:0,fraud:false,action:""},
+  {id:"F2025-067",date:"25.01.25",type:"Métaux", vol:"4m³", fact:"12.4 t",theo:"6–10 t",  ecart:+42,fraud:true,action:"Poids déclaré physiquement impossible. Contestation totalement justifiée."},
+  {id:"F2025-078",date:"29.01.25",type:"Plâtre", vol:"10m³",fact:"12.1 t",theo:"10–14 t", ecart:0,fraud:false,action:""},
+];
+
+const ALERTES = [
+  {date:"Jan 2026",canton:"VD",lvl:"warning", txt:"Obligation de tri du polystyrène expansé (EPS) dès le 01.03.2026 sur tous les chantiers vaudois.",             action:"Ajouter benne EPS dans plan F03 VD"},
+  {date:"Fév 2026",canton:"GE",lvl:"info",    txt:"Nouvelle directive GE : diagnostic polluants obligatoire pour tout bâtiment >500m² construit avant 2000.",       action:"Vérifier et mettre à jour chantiers GE actifs"},
+  {date:"Mar 2026",canton:"CH",lvl:"critical", txt:"OLED Art.12b révisé : traçabilité électronique obligatoire pour tous les déchets spéciaux dès le 01.06.2026.", action:"Migrer vers le formulaire électronique fédéral"},
+  {date:"Avr 2026",canton:"BE",lvl:"info",    txt:"Ouverture du centre de tri Berne-Est. Réduction estimée des coûts de transport de 15% pour les chantiers BE.",   action:"Mettre à jour la liste des centres autorisés"},
+];
+
+const AI_RESPONSES = [
+  {keys:["plâtre","platre","peinture"],rep:`Voici la procédure pour les plaques de plâtre avec peinture :
+
+🔍 Plaques de plâtre SEULES → déchets ordinaires.
+⚠️ Avec peinture, tout dépend de l'âge du bâtiment :
+
+• Bâtiment POST-1990
+  → Benne PLÂTRE normale
+  → Code : 17 08 02
+  → Filière : Recyclage gypse (Rigips AG)
+
+• Bâtiment PRÉ-1990 → Risque peinture au plomb !
+  → Faire tester avant de toucher
+  → Si plomb détecté : déchet spécial
+  → Code : 17 09 03*
+  → Filière : Incinération contrôlée
+
+💡 En cas de doute, signalez au chef de chantier avant de manipuler.`},
+  {keys:["amiante"],rep:`🚨 MATÉRIAU DANGEREUX — Procédure stricte !
+
+L'amiante est interdit en Suisse depuis 1990. Dans les bâtiments anciens, il peut se trouver dans :
+• Plaques ondulées (toitures, façades)
+• Colles de carrelage
+• Calorifugeage de tuyaux
+• Dalles de sol vinyle
+
+PROCÉDURE IMMÉDIATE :
+1. Ne pas toucher ni casser
+2. Baliser la zone (accès interdit)
+3. Appeler un spécialiste amiante certifié
+4. Remplir le bordereau déchet spécial
+
+Code LMoD : 17 06 05*
+Filière : Décharge classe D exclusivement
+Coût : ~800–2000 CHF/tonne`},
+  {keys:["bois a","bois b","traité","traite","différence","difference"],rep:`Différence essentielle entre Bois A et Bois B :
+
+🟢 BOIS A — Non traité
+• Bois naturel, non peint, non collé
+• Exemples : coffrages, palettes propres, charpente brute
+• Code : 17 02 01 | Benne BOIS A
+• Filière : Valorisation énergétique
+• Coût : ~80–120 CHF/tonne
+
+🔴 BOIS B — Traité / Spécial
+• Bois peint, verni, collé, imprégné
+• Exemples : menuiseries, parquet, panneaux MDF/OSB
+• Code : 17 02 04* | Benne BOIS B
+• Filière : Incinération contrôlée TRIDEL
+• Coût : ~200–350 CHF/tonne
+
+⚠️ Mélanger les deux = contamination de filière = amende possible jusqu'à 40 000 CHF !`},
+  {keys:["déchet spécial","dechet special","lmod","code"],rep:`Un déchet spécial (LMoD) est un déchet qui contient des substances dangereuses nécessitant une filière d'élimination contrôlée.
+
+Sur un chantier suisse, les plus courants :
+
+🔴 17 06 05* — Amiante lié
+🔴 17 02 04* — Bois traité avec produits dangereux
+🔴 17 09 03* — Matériaux avec substances dangereuses
+🔴 17 01 06* — Béton contenant des PCB
+🔴 08 01 11* — Peintures/vernis avec solvants
+
+Obligations légales :
+• Bordereau de suivi obligatoire
+• Transport par transporteur agréé OFEV
+• Élimination dans centre autorisé uniquement`},
+  {keys:["béton","beton","gravat"],rep:`Le béton et gravats sont les déchets les plus volumineux sur chantier.
+
+Code LMoD : 17 01 01 (béton) / 17 01 02 (briques)
+Benne : BÉTON / GRAVATS
+Filière : Recyclage en granulats
+
+⚠️ Si bâtiment avant 1990 :
+→ Risque PCB dans les joints de dilatation
+→ Faire analyser avant évacuation
+→ Si PCB détecté : code 17 01 06* (déchet spécial !)
+
+💰 Coût moyen en Suisse romande :
+• Béton propre : 40–80 CHF/tonne
+• Béton armé : 60–100 CHF/tonne
+• Gravats mélangés : 80–150 CHF/tonne`},
+  {keys:["f03","formulaire","plan","élimination","elimination"],rep:`Le formulaire F03 est le Plan d'Élimination des Déchets de Chantier.
+
+📋 Obligatoire pour tout chantier de démolition ou rénovation importante en Suisse.
+
+Contenu requis :
+• Liste des types de déchets prévus
+• Estimations volumes (m³) et masses (tonnes)
+• Codes LMoD pour chaque type
+• Filières d'élimination + centres autorisés
+• Transporteurs mandatés
+
+📅 À remettre AVANT le début des travaux au service technique communal.
+
+⚠️ Sanctions sans F03 :
+• Amende jusqu'à 40 000 CHF
+• Blocage du permis de construire
+
+💡 Utilisez le module Plan F03 de cette app pour le générer en 2 minutes !`},
+];
+
+function getAIReply(q) {
+  const ql = q.toLowerCase();
+  for (const r of AI_RESPONSES) {
+    if (r.keys.some(k => ql.includes(k))) return r.rep;
+  }
+  return `Bonne question sur "${q}".\n\nEn Suisse, la gestion des déchets de chantier est régie par :\n• L'OLED — Ordonnance sur la Limitation des Déchets\n• L'OMoD — Ordonnance sur les Mouvements de Déchets\n• La LMoD — Loi fédérale sur les mouvements de déchets\n\nPour votre cas spécifique, je recommande de :\n1. Consulter le service cantonal de l'environnement\n2. Contacter votre prestataire de collecte\n3. Vérifier le catalogue cantonal des déchets\n\n📞 Hotline déchets spéciaux OFEV : 058 462 93 11`;
+}
+
+function genF03(canton, surface, annee, type, travaux) {
+  const s = parseInt(surface)||200;
+  const isOld = parseInt(annee)<1990;
+  const rows = [
+    {type:"Béton / Gravats",     code:"17 01 01", volume:`${Math.round(s*.8)} m³`,  masse:`${Math.round(s*.8*1.8)} t`, filiere:"Recyclage granulats",     val:true},
+    {type:"Bois non traité (A)", code:"17 02 01", volume:`${Math.round(s*.15)} m³`, masse:`${Math.round(s*.15*.4)} t`, filiere:"Valorisation énergétique", val:true},
+    {type:"Bois traité (B)",     code:"17 02 04*",volume:`${Math.round(s*.05)} m³`, masse:`${Math.round(s*.05*.4)} t`, filiere:"Incinération contrôlée",   val:false},
+    {type:"Métaux mélangés",     code:"17 04 07", volume:`${Math.round(s*.05)} m³`, masse:`${Math.round(s*.05*1.2)} t`,filiere:"Recyclage matière",        val:true},
+    {type:"Plâtre / Gypse",      code:"17 08 02", volume:`${Math.round(s*.12)} m³`, masse:`${Math.round(s*.12*1.1)} t`,filiere:"Recyclage gypse",          val:true},
+    {type:"Plastiques",          code:"17 02 03", volume:`${Math.round(s*.03)} m³`, masse:`${Math.round(s*.03*.3)} t`, filiere:"Valorisation",             val:true},
+  ];
+  const alertes = [];
+  if (isOld) alertes.push("Bâtiment pré-1990 : diagnostic amiante et plomb OBLIGATOIRE (art. 16 OLED)");
+  if (parseInt(annee)<2000) alertes.push("Risque PCB dans les joints et colles — faire analyser les échantillons suspects");
+  if (s>500) alertes.push(`Surface >500m² : dépôt F03 auprès du service cantonal ${canton} obligatoire avant travaux`);
+  return {rows, alertes, isOld};
+}
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let S = {
+  active:"scan", menuOpen:false,
+  scanSel:null, scanning:false, scanResult:null,
+  f03:{canton:"VD",surface:"",annee:"",type:"",travaux:""}, f03Result:null, f03Loading:false,
+  consolView:"list",
+  chatMsgs:[{role:"assistant",content:"Bonjour ! 👋\n\nJe suis votre expert déchets de chantier IA pour la Suisse 🇨🇭\n\nPosez-moi vos questions sur le tri, les codes LMoD, le plan F03 ou la réglementation OLED/OMoD.\n\n💡 Essayez : \"Où mettre des plaques de plâtre avec peinture ?\""}],
+  chatInput:"", chatLoading:false,
+  logisOpt:false,
+  legalQ:"", legalRep:null, legalLoad:false,
+};
+
+function set(patch) { Object.assign(S, patch); render(); }
+
+// ═══════════════════════════════════════════════════
+// DOM HELPERS
+// ═══════════════════════════════════════════════════
+function el(tag, p, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(p||{})) {
+    if (k==="style"&&typeof v==="object") Object.assign(e.style,v);
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2).toLowerCase(),v);
+    else if (k==="className") e.className=v;
+    else if (typeof v==="boolean") { if(v) e.setAttribute(k,k); else e.removeAttribute(k); }
+    else e.setAttribute(k,v);
+  }
+  for (const c of kids.flat(99)) {
+    if(c==null||c===false) continue;
+    e.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(String(c)):c);
+  }
+  return e;
+}
+const d = (p,...c) => el("div",p,...c);
+const s = (p,...c) => el("span",p,...c);
+const b = (p,...c) => el("button",p,...c);
+const p = (p,...c) => el("p",p,...c);
+
+function tag(bg,col,txt) {
+  return s({className:"tag",style:{background:bg,color:col}},txt);
+}
+
+function chip(text, color="#25A55A") {
+  return s({style:{background:color+"22",color:color,padding:"4px 10px",borderRadius:20,fontSize:12,fontWeight:700,display:"inline-block"}},text);
+}
+
+// ═══════════════════════════════════════════════════
+// LOGO SVG
+// ═══════════════════════════════════════════════════
+function makeLogo(size=36) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("width",size); svg.setAttribute("height",size);
+  svg.setAttribute("viewBox","0 0 40 40");
+  
+  // Background circle
+  const bg = document.createElementNS(ns,"circle");
+  bg.setAttribute("cx","20"); bg.setAttribute("cy","20"); bg.setAttribute("r","20");
+  bg.setAttribute("fill","#25A55A");
+
+  // Recycling arrows (simplified triangle of arrows)
+  const arrows = document.createElementNS(ns,"path");
+  arrows.setAttribute("d","M20 8 L28 22 H23 V27 H17 V22 H12 Z");
+  arrows.setAttribute("fill","white");
+  arrows.setAttribute("opacity","0.95");
+
+  // Swiss cross overlay (small, top right)
+  const cross = document.createElementNS(ns,"g");
+  const c1 = document.createElementNS(ns,"rect");
+  c1.setAttribute("x","28"); c1.setAttribute("y","6"); c1.setAttribute("width","7"); c1.setAttribute("height","3"); c1.setAttribute("rx","1"); c1.setAttribute("fill","#E8395A");
+  const c2 = document.createElementNS(ns,"rect");
+  c2.setAttribute("x","30"); c2.setAttribute("y","4"); c2.setAttribute("width","3"); c2.setAttribute("height","7"); c2.setAttribute("rx","1"); c2.setAttribute("fill","#E8395A");
+  cross.appendChild(c1); cross.appendChild(c2);
+
+  svg.appendChild(bg); svg.appendChild(arrows); svg.appendChild(cross);
+  return svg;
+}
+
+// ═══════════════════════════════════════════════════
+// MODULES
+// ═══════════════════════════════════════════════════
+
+// ── SCAN ──────────────────────────────────────────
+function renderScan() {
+  const wrap = d({className:"fade",style:{display:"flex",flexDirection:"column",gap:16}});
+
+  wrap.appendChild(d({className:"info-box info-box-green"},
+    s({style:{fontSize:18,flexShrink:0}},"📸"),
+    d({},el("strong",{},"Mode démo")," — Appuyez sur un type de photo pour simuler la reconnaissance IA en temps réel.")
+  ));
+
+  const grid = d({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}});
+  DEMOS.forEach((demo,i)=>{
+    const active = S.scanSel===i;
+    const btn2 = b({
+      style:{background:active?"var(--green-main)":"white",color:active?"white":"var(--text)",
+        border:active?"2px solid var(--green-main)":"2px solid var(--border)",
+        borderRadius:12,padding:"15px 8px",cursor:"pointer",fontSize:13,fontWeight:600,
+        display:"flex",flexDirection:"column",alignItems:"center",gap:7,transition:"all .2s",
+        boxShadow:active?"0 4px 14px rgba(30,102,66,.25)":"0 1px 3px rgba(0,0,0,.06)",
+        fontFamily:"'DM Sans',sans-serif"},
+      onClick:async()=>{
+        set({scanSel:i,scanning:true,scanResult:null});
+        await new Promise(r=>setTimeout(r,2000));
+        set({scanning:false,scanResult:{...WASTES[demo.idx],conf:demo.conf}});
+      }
+    }, s({style:{fontSize:28}},demo.emoji), demo.label);
+    grid.appendChild(btn2);
+  });
+  wrap.appendChild(grid);
+
+  if(S.scanning) {
+    wrap.appendChild(d({style:{textAlign:"center",padding:"40px 20px",background:"white",borderRadius:14,border:"2px dashed var(--border)"}},
+      d({style:{fontSize:44,animation:"spin 1s linear infinite",display:"inline-block"}},"🔍"),
+      p({style:{margin:"14px 0 4px",fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:15}},"Analyse IA en cours…"),
+      p({style:{margin:0,color:"var(--muted)",fontSize:12}},"Identification · Estimation volume 3D · Détection polluants")
+    ));
+  }
+
+  if(S.scanResult && !S.scanning) {
+    const r = S.scanResult;
+    const res = d({className:"fade card",style:{border:`2.5px solid ${r.risk?"#EF4444":"#25A55A"}`}});
+
+    const top = d({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}});
+    const left = d({});
+    left.appendChild(el("h3",{style:{fontFamily:"'Syne',sans-serif",fontSize:18,marginBottom:6}},r.type));
+    if(r.risk) left.appendChild(d({style:{background:"#FEE2E2",color:"#DC2626",padding:"5px 12px",borderRadius:20,fontSize:12,fontWeight:700,display:"inline-block"}},r.risk));
+    top.appendChild(left);
+    top.appendChild(d({style:{background:r.risk?"#FEF2F2":"#E6F7EE",border:`1.5px solid ${r.risk?"#FCA5A5":"#BBF7D0"}`,borderRadius:12,padding:"10px 14px",textAlign:"center",flexShrink:0,marginLeft:10}},
+      d({style:{fontSize:26,fontWeight:900,color:r.risk?"#DC2626":"var(--green-bright)",fontFamily:"'Syne',sans-serif"}},r.conf+"%"),
+      d({style:{fontSize:10,color:"var(--muted)",marginTop:2}})
+    ));
+    res.appendChild(top);
+
+    const g = d({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}});
+    [["Code LMoD",r.code],["Benne recommandée",r.bin],["Filière d'élimination",r.filiere],["Centre le plus proche","Écublens VD (4.2 km)"]].forEach(([l,v])=>{
+      g.appendChild(d({style:{background:"#F4F7F5",borderRadius:9,padding:11}},
+        d({style:{fontSize:10,color:"var(--muted)",marginBottom:3,textTransform:"uppercase",letterSpacing:".05em",fontWeight:700}},l),
+        d({style:{fontSize:13,fontWeight:700}},v)
+      ));
+    });
+    res.appendChild(g);
+    res.appendChild(d({style:{marginTop:12,padding:11,background:"#EFF6FF",borderRadius:9,fontSize:13,color:"#1E40AF",display:"flex",gap:6,alignItems:"center"}},
+      s({style:{fontSize:16}},"💡"),
+      `Volume estimé : `,el("strong",{},r.vol),` · Poids estimé : `,el("strong",{},r.poids)
+    ));
+    wrap.appendChild(res);
+  }
+  return wrap;
+}
+
+// ── F03 ──────────────────────────────────────────
+function renderF03() {
+  const wrap = d({className:"fade",style:{display:"flex",flexDirection:"column",gap:16}});
+
+  // All inputs read/write directly from a local object, submitted on click
+  // This avoids any stale closure bug
+  const grid = d({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}});
+
+  function field(lbl,child) {
+    const d2=d({});
+    d2.appendChild(el("label",{},lbl));
+    d2.appendChild(child);
+    return d2;
+  }
+
+  const selCanton = el("select",{id:"f03canton",className:"inp"});
+  ["VD","GE","BE","ZH","FR","VS","NE","JU"].forEach(c=>{
+    const o=el("option",{value:c},c);
+    if(c===(S.f03.canton||"VD")) o.selected=true;
+    selCanton.appendChild(o);
+  });
+
+  const inpSurface = el("input",{id:"f03surface",type:"number",placeholder:"ex: 450",className:"inp",value:S.f03.surface||""});
+  const inpAnnee   = el("input",{id:"f03annee",  type:"number",placeholder:"ex: 1978", className:"inp",value:S.f03.annee||""});
+
+  const selType = el("select",{id:"f03type",className:"inp"});
+  ["","Logement collectif","Maison individuelle","Bâtiment industriel","Bureau / Commercial","Mixte"].forEach(c=>{
+    const o=el("option",{value:c},c||"Sélectionner…");
+    if(c===(S.f03.type||"")) o.selected=true;
+    selType.appendChild(o);
+  });
+
+  grid.appendChild(field("Canton",selCanton));
+  grid.appendChild(field("Surface (m²)",inpSurface));
+  grid.appendChild(field("Année de construction",inpAnnee));
+  grid.appendChild(field("Type de bâtiment",selType));
+  wrap.appendChild(grid);
+
+  const taWrap = d({});
+  taWrap.appendChild(el("label",{},"Nature des travaux"));
+  const ta = el("textarea",{id:"f03travaux",className:"inp",placeholder:"ex: Rénovation complète, démolition toiture, remplacement menuiseries, réfection sols…",style:"min-height:75px;resize:vertical;"});
+  ta.value = S.f03.travaux||"";
+  taWrap.appendChild(ta);
+  wrap.appendChild(taWrap);
+
+  const genBtn = b({className:"btn",disabled:S.f03Loading,
+    style:{padding:"14px",fontSize:15},
+    onClick:async()=>{
+      // Read directly from DOM at click time — no stale closure
+      const surface = document.getElementById("f03surface").value.trim();
+      const annee   = document.getElementById("f03annee").value.trim();
+      const canton  = document.getElementById("f03canton").value;
+      const type    = document.getElementById("f03type").value;
+      const travaux = document.getElementById("f03travaux").value.trim();
+
+      if(!surface){ alert("⚠️ Merci d'indiquer la surface (m²)."); return; }
+      if(!type)   { alert("⚠️ Merci de sélectionner le type de bâtiment."); return; }
+      if(!travaux){ alert("⚠️ Merci de décrire les travaux prévus."); return; }
+
+      // Persist to state
+      S.f03 = {canton,surface,annee,type,travaux};
+      set({f03Loading:true,f03Result:null});
+      await new Promise(r=>setTimeout(r,2000));
+      set({f03Loading:false,f03Result:genF03(canton,surface,annee,type,travaux)});
+    }
+  }, S.f03Loading?"⏳  Génération en cours…":"✨  Générer le Plan F03 automatiquement");
+  wrap.appendChild(genBtn);
+
+  if(S.f03Result) {
+    const res = d({className:"fade card",style:{border:"2px solid #BBF7D0"}});
+    const hdr2 = d({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:8}});
+    hdr2.appendChild(el("h3",{style:{fontFamily:"'Syne',sans-serif",color:"var(--green-main)"}},"📋 Plan F03 Généré"));
+    hdr2.appendChild(tag("#DCFCE7","#166534","✅ Conforme OLED"));
+    res.appendChild(hdr2);
+
+    const tblWrap = d({style:{overflowX:"auto"}});
+    const tbl = el("table",{});
+    const thead = el("thead",{}); const tr0=el("tr",{style:{background:"#E6F7EE"}});
+    ["Type de déchet","Code","Volume","Masse","Filière","♻️"].forEach(h=>tr0.appendChild(el("th",{style:{color:"#1A4A31",whiteSpace:"nowrap"}},h)));
+    thead.appendChild(tr0);tbl.appendChild(thead);
+    const tbody=el("tbody",{});
+    S.f03Result.rows.forEach(r=>{
+      const row=el("tr",{});
+      [r.type,r.code,r.volume,r.masse,r.filiere,r.val?"♻️":"🏭"].forEach((v,i)=>row.appendChild(el("td",{style:{fontWeight:i===0?600:400,fontFamily:i===1?"monospace":"inherit",fontSize:i===1||i===4?12:14,whiteSpace:i===4?"normal":"nowrap"}},v)));
+      tbody.appendChild(row);
+    });
+    tbl.appendChild(tbody);tblWrap.appendChild(tbl);res.appendChild(tblWrap);
+
+    S.f03Result.alertes.forEach(a=>{
+      res.appendChild(d({style:{marginTop:10,background:"#FEF3C7",border:"1px solid #FCD34D",borderRadius:9,padding:"9px 13px",fontSize:13,color:"#92400E"}},"⚠️ "+a));
+    });
+    if(S.f03Result.isOld) {
+      res.appendChild(d({style:{marginTop:10,background:"#FFF7ED",border:"1px solid #FED7AA",borderRadius:9,padding:12,fontSize:13,color:"#9A3412"}},
+        el("strong",{},"🔬 Polluants potentiels : "),"Amiante, plomb, PCB présents dans les bâtiments pré-1990. Diagnostic obligatoire (art. 16 OLED)."
+      ));
+    }
+    wrap.appendChild(res);
+  }
+  return wrap;
+}
+
+// ── CONSOLIDATION ─────────────────────────────────
+function renderConsol() {
+  const wrap = d({className:"fade",style:{display:"flex",flexDirection:"column",gap:14}});
+  const tabs = d({style:{display:"flex",gap:7,flexWrap:"wrap"}});
+  [["list","📄 Bordereaux"],["cmp","📊 vs Plan F03"],["rpt","📑 Rapport Final"]].forEach(([v,l])=>{
+    tabs.appendChild(b({
+      style:{background:S.consolView===v?"var(--green-main)":"white",color:S.consolView===v?"white":"var(--muted)",
+        border:S.consolView===v?"2px solid var(--green-main)":"2px solid var(--border)",
+        borderRadius:9,padding:"9px 14px",cursor:"pointer",fontSize:13,fontWeight:600,fontFamily:"'DM Sans',sans-serif"},
+      onClick:()=>set({consolView:v})
+    },l));
+  });
+  wrap.appendChild(tabs);
+
+  if(S.consolView==="list") {
+    const tblWrap=d({style:{overflowX:"auto"},className:"card",style2:"overflow-x:auto"});
+    const tbl=el("table",{});
+    const thead=el("thead",{});const tr0=el("tr",{});
+    ["N°","Date","Type","Qté","Filière","Centre","Statut"].forEach(h=>tr0.appendChild(el("th",{style:{whiteSpace:"nowrap"}},h)));
+    thead.appendChild(tr0);tbl.appendChild(thead);
+    const tbody=el("tbody",{});
+    BORDEREAUX.forEach(b2=>{
+      const row=el("tr",{});
+      row.appendChild(el("td",{style:{fontFamily:"monospace",color:"var(--muted)",fontSize:12}},b2.id));
+      row.appendChild(el("td",{},b2.date));
+      row.appendChild(el("td",{style:{fontWeight:600}},b2.type));
+      row.appendChild(el("td",{},b2.qty));
+      row.appendChild(el("td",{style:{fontSize:12}},b2.filiere));
+      row.appendChild(el("td",{style:{fontSize:12,color:"var(--muted)"}},b2.centre));
+      row.appendChild(el("td",{},tag(b2.ok?"#DCFCE7":"#FEF9C3",b2.ok?"#166534":"#854D0E",b2.ok?"✅ OK":"⚠️ Écart")));
+      tbody.appendChild(row);
+    });
+    tbl.appendChild(tbody);
+    const tblCard=d({className:"card",style:{overflowX:"auto",padding:0}});
+    tblCard.appendChild(tbl);
+    wrap.appendChild(tblCard);
+  }
+
+  if(S.consolView==="cmp") {
+    wrap.appendChild(d({style:{background:"#FEF9C3",border:"1px solid #FDE047",borderRadius:10,padding:12,fontSize:13,color:"#713F12",display:"flex",gap:8}},
+      s({style:{fontSize:18,flexShrink:0}},"⚠️"),
+      d({},el("strong",{},"Alerte IA : "),"Plâtre sous-déclaré de 24% (−1.2 t) par rapport au plan F03. Vérifier bordereaux manquants.")
+    ));
+    const targets={Béton:10,"Bois A":3,Métaux:2,Plâtre:5,Plastiques:1};
+    const actual={Béton:8.2,"Bois A":2.1,Métaux:1.4,Plâtre:3.8,Plastiques:0.6};
+    Object.entries(targets).forEach(([type,target])=>{
+      const real=actual[type]||0,pct=Math.round((real/target)*100),ok=pct>=80;
+      const c=d({className:"card",style:{padding:13}});
+      c.appendChild(d({style:{display:"flex",justifyContent:"space-between",marginBottom:8}},
+        s({style:{fontWeight:700}},type),
+        s({style:{fontSize:13,color:ok?"var(--green-bright)":"var(--amber)",fontWeight:700}},`${real}t / ${target}t (${pct}%)`)
+      ));
+      c.appendChild(d({className:"progress-wrap"},d({className:"progress-bar",style:{width:`${Math.min(pct,100)}%`,background:ok?"var(--green-bright)":"var(--amber)"}})));
+      wrap.appendChild(c);
+    });
+    const stats=d({style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}});
+    [["87%","Valorisé","♻️","#25A55A"],["10%","Incinéré","🏭","#F59E0B"],["3%","Décharge","🗑️","#EF4444"]].forEach(([v,l,ico,col])=>{
+      stats.appendChild(d({className:"card",style:{padding:13,textAlign:"center"}},
+        d({style:{fontSize:22}},ico),d({style:{fontSize:20,fontWeight:900,color:col,fontFamily:"'Syne',sans-serif"}},v),d({style:{fontSize:11,color:"var(--muted)"}},l)
+      ));
+    });
+    wrap.appendChild(stats);
+  }
+
+  if(S.consolView==="rpt") {
+    const c=d({className:"card",style:{border:"2px solid var(--border)"}});
+    c.appendChild(d({style:{textAlign:"center",marginBottom:20,paddingBottom:20,borderBottom:"1.5px solid var(--border)"}},
+      d({style:{fontSize:36,lineHeight:1}},"🇨🇭"),
+      el("h2",{style:{fontFamily:"'Syne',sans-serif",margin:"10px 0 5px",fontSize:18}},"Attestation de Gestion des Déchets"),
+      p({style:{color:"var(--muted)",fontSize:13}},"Chantier : Av. de la Gare 12, Lausanne · 2025")
+    ));
+    const g=d({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:16}});
+    [["Total éliminé","16.1 t"],["Taux valorisation","87%"],["Conformité F03","✅ 4/5"],["Centres agréés","100%"]].forEach(([l,v])=>{
+      g.appendChild(d({style:{background:"#F4F7F5",borderRadius:9,padding:12}},
+        d({style:{fontSize:11,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em",fontWeight:700}},l),
+        d({style:{fontSize:17,fontWeight:800,fontFamily:"'Syne',sans-serif",marginTop:3}},v)
+      ));
+    });
+    c.appendChild(g);
+    c.appendChild(d({style:{background:"#E6F7EE",border:"2px solid #25A55A",borderRadius:10,padding:16,textAlign:"center",marginBottom:14}},
+      d({style:{fontSize:30}},"✅"),
+      p({style:{fontWeight:700,color:"#1A4A31",fontFamily:"'Syne',sans-serif",margin:"8px 0 4px"}},"Rapport prêt pour le maître d'ouvrage"),
+      p({style:{fontSize:12,color:"var(--green-bright)",margin:0}},"Généré automatiquement · SwissWasteAI")
+    ));
+    c.appendChild(b({className:"btn",style:{padding:14,fontSize:14},onClick:()=>alert("📥 En version complète : téléchargement PDF + Excel récapitulatif.")},
+      "⬇️ Télécharger PDF + Excel"
+    ));
+    wrap.appendChild(c);
+  }
+  return wrap;
+}
+
+// ── CHAT ──────────────────────────────────────────
+function renderChat() {
+  const wrap = d({className:"fade",style:{display:"flex",flexDirection:"column",height:480}});
+  const msgs = d({id:"chatMsgs",style:{flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:10,paddingBottom:12}});
+
+  S.chatMsgs.forEach(m=>{
+    const row=d({style:{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start"}});
+    const bubble=d({style:{
+      maxWidth:"84%",padding:"12px 16px",fontSize:14,lineHeight:1.55,whiteSpace:"pre-wrap",
+      borderRadius:m.role==="user"?"18px 18px 4px 18px":"18px 18px 18px 4px",
+      background:m.role==="user"?"var(--green-main)":"#F4F7F5",
+      color:m.role==="user"?"white":"var(--text)",
+      boxShadow:m.role==="user"?"0 2px 8px rgba(30,102,66,.2)":"0 1px 3px rgba(0,0,0,.06)"
+    }},m.content);
+    row.appendChild(bubble);msgs.appendChild(row);
+  });
+
+  if(S.chatLoading) {
+    const row=d({style:{display:"flex",justifyContent:"flex-start"}});
+    const dots=d({style:{background:"#F4F7F5",borderRadius:"18px 18px 18px 4px",padding:"14px 18px",display:"flex",gap:5,alignItems:"center"}});
+    [0,1,2].forEach(i=>dots.appendChild(d({style:{width:8,height:8,borderRadius:"50%",background:"var(--green-bright)",animation:`bounce 1s ${i*.2}s infinite`}})));
+    row.appendChild(dots);msgs.appendChild(row);
+  }
+  wrap.appendChild(msgs);
+  setTimeout(()=>{const m=document.getElementById("chatMsgs");if(m)m.scrollTop=m.scrollHeight;},50);
+
+  if(S.chatMsgs.length<=1) {
+    const sugg=d({style:{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}});
+    ["Plaques de plâtre avec peinture ?","Comment identifier de l'amiante ?","Différence bois A et B ?","Qu'est-ce qu'un déchet spécial ?"].forEach(s2=>{
+      sugg.appendChild(b({
+        style:{background:"#E6F7EE",color:"var(--green-main)",border:"1px solid #BBF7D0",borderRadius:20,padding:"6px 12px",fontSize:12,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"},
+        onClick:()=>{ S.chatInput=s2; render(); setTimeout(()=>{const i=document.getElementById("chatInp");if(i){i.value=s2;i.focus();}},50); }
+      },s2));
+    });
+    wrap.appendChild(sugg);
+  }
+
+  const row=d({style:{display:"flex",gap:8}});
+  const inpEl=el("input",{id:"chatInp",type:"text",placeholder:"Ex: Où mettre les plaques de plâtre ?",className:"inp",style:"border-radius:12px;padding:12px 16px;",value:S.chatInput||""});
+  inpEl.addEventListener("input",e=>{ S.chatInput=e.target.value; });
+  inpEl.addEventListener("keydown",async e=>{ if(e.key==="Enter") await doChat(); });
+  const sendBtn=b({
+    style:{background:"var(--green-main)",color:"white",border:"none",borderRadius:12,padding:"12px 18px",cursor:"pointer",fontSize:20,flexShrink:0},
+    onClick:doChat
+  },"➤");
+  row.appendChild(inpEl); row.appendChild(sendBtn);
+  wrap.appendChild(row);
+  return wrap;
+}
+
+async function doChat() {
+  const q = S.chatInput.trim();
+  if(!q||S.chatLoading) return;
+  const newMsgs=[...S.chatMsgs,{role:"user",content:q}];
+  set({chatMsgs:newMsgs,chatInput:"",chatLoading:true});
+  await new Promise(r=>setTimeout(r,1400));
+  set({chatMsgs:[...newMsgs,{role:"assistant",content:getAIReply(q)}],chatLoading:false});
+}
+
+// ── LOGISTIQUE ────────────────────────────────────
+function renderLogis() {
+  const wrap=d({className:"fade",style:{display:"flex",flexDirection:"column",gap:12}});
+  const urgent=BENNES.filter(b=>b.pct>=85);
+  if(urgent.length>0) {
+    const al=d({style:{background:"#FEE2E2",border:"2px solid #FCA5A5",borderRadius:12,padding:14}});
+    al.appendChild(p({style:{fontWeight:700,color:"#DC2626",fontSize:14,marginBottom:8,fontFamily:"'Syne',sans-serif"}},`🚨 ${urgent.length} benne(s) à collecter URGEMMENT`));
+    const chips=d({style:{display:"flex",gap:8,flexWrap:"wrap"}});
+    urgent.forEach(b=>chips.appendChild(s({style:{background:"#FEE2E2",color:"#DC2626",padding:"4px 10px",borderRadius:20,fontSize:12,fontWeight:700}},`${b.site} · ${b.type} (${b.pct}%)`)));
+    al.appendChild(chips);wrap.appendChild(al);
+  }
+  BENNES.forEach(b2=>{
+    const c=d({className:"card",style:{padding:14,display:"flex",gap:12,alignItems:"center"}});
+    const dot=d({style:{width:40,height:40,borderRadius:"50%",background:b2.pct>=85?"#FEE2E2":b2.pct>=70?"#FEF9C3":"#E6F7EE",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}},b2.pct>=85?"🔴":b2.pct>=70?"🟡":"🟢");
+    const info=d({style:{flex:1}});
+    info.appendChild(d({style:{display:"flex",justifyContent:"space-between",marginBottom:8,flexWrap:"wrap",gap:4}},
+      s({style:{fontWeight:700,fontSize:14}},`${b2.site} — ${b2.type}`),
+      s({style:{fontSize:12,color:"var(--muted)"}},b2.next)
+    ));
+    info.appendChild(d({className:"progress-wrap"},d({className:"progress-bar",style:{width:`${b2.pct}%`,background:b2.col}})));
+    info.appendChild(d({style:{fontSize:11,color:"var(--muted)",marginTop:4}},`${b2.pct}% plein`));
+    c.appendChild(dot);c.appendChild(info);wrap.appendChild(c);
+  });
+
+  const optSec=d({style:{borderTop:"2px dashed var(--border)",paddingTop:14}});
+  optSec.appendChild(d({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12,flexWrap:"wrap",gap:8}},
+    el("h4",{style:{fontFamily:"'Syne',sans-serif"}},"🤖 Optimisation IA des tournées"),
+    b({className:"btn btn-sm",onClick:()=>set({logisOpt:true})},"Optimiser maintenant")
+  ));
+  if(S.logisOpt) {
+    const optDiv=d({className:"fade",style:{display:"flex",flexDirection:"column",gap:9}});
+    [{g:"Lausanne",b:"Béton + Métaux",s:28,d:"3.2 km"},{g:"Genève Rive",b:"Bois + Plâtre",s:22,d:"1.8 km"}].forEach(x=>{
+      optDiv.appendChild(d({style:{background:"#E6F7EE",border:"1px solid #BBF7D0",borderRadius:11,padding:14,display:"flex",justifyContent:"space-between",alignItems:"center"}},
+        d({},d({style:{fontWeight:700,color:"var(--green-main)",fontFamily:"'Syne',sans-serif"}},`📍 ${x.g}`),d({style:{fontSize:12,color:"var(--muted)",marginTop:4}},`${x.b} · ${x.d}`)),
+        d({style:{textAlign:"right"}},d({style:{fontWeight:900,fontSize:22,color:"var(--green-bright)",fontFamily:"'Syne',sans-serif"}},`-${x.s}%`),d({style:{fontSize:11,color:"var(--muted)"}},"économie"))
+      ));
+    });
+    optDiv.appendChild(d({style:{background:"var(--green-dark)",color:"white",borderRadius:11,padding:16,textAlign:"center"}},
+      d({style:{fontWeight:900,fontSize:17,fontFamily:"'Syne',sans-serif"}},"Économie totale : ~3'200 CHF/mois"),
+      d({style:{fontSize:12,opacity:.7,marginTop:4}},"Réduction CO₂ : −1.4 tonne/mois")
+    ));
+    optSec.appendChild(optDiv);
+  }
+  wrap.appendChild(optSec);
+  return wrap;
+}
+
+// ── ANOMALIES ─────────────────────────────────────
+function renderAnom() {
+  const wrap=d({className:"fade",style:{display:"flex",flexDirection:"column",gap:12}});
+  const stats=d({style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:9}});
+  [["4","Factures","📄"],["2","Anomalies","⚠️"],["~4'800 CHF","Économisés","💰"]].forEach(([v,l,ico])=>{
+    const sc=d({className:"stat-card"});
+    sc.appendChild(d({className:"stat-icon"},ico));
+    sc.appendChild(d({className:"stat-value"},v));
+    sc.appendChild(d({className:"stat-label"},l));
+    stats.appendChild(sc);
+  });
+  wrap.appendChild(stats);
+  ANOMALIES.forEach(a=>{
+    const c=d({className:"card",style:{border:`2px solid ${a.fraud?"#FCA5A5":"#BBF7D0"}`}});
+    const top=d({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}});
+    const left=d({style:{flex:1}});
+    left.appendChild(d({style:{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}},
+      s({style:{fontWeight:700}},`Facture ${a.id}`),s({style:{fontSize:12,color:"var(--muted)"}},a.date),
+      tag(a.fraud?"#FEE2E2":"#DCFCE7",a.fraud?"#DC2626":"#166534",a.fraud?"⚠️ ANOMALIE":"✅ OK")
+    ));
+    left.appendChild(d({style:{fontSize:13,color:"var(--muted)"}},`${a.type} · ${a.vol} · Facturé : `,el("strong",{},a.fact),` · Théorique : `,el("strong",{},a.theo)));
+    top.appendChild(left);
+    if(a.fraud) top.appendChild(d({style:{background:"#FEE2E2",color:"#DC2626",padding:"8px 12px",borderRadius:10,textAlign:"center",flexShrink:0,marginLeft:10}},
+      d({style:{fontWeight:900,fontSize:20,fontFamily:"'Syne',sans-serif"}},(a.ecart>0?"+":"")+a.ecart+"%"),
+      d({style:{fontSize:10}},("écart"))
+    ));
+    c.appendChild(top);
+    if(a.fraud) c.appendChild(d({style:{marginTop:12,background:"#FFF7ED",border:"1px solid #FED7AA",borderRadius:9,padding:11,fontSize:13,color:"#92400E"}},
+      el("strong",{},"💡 Action : "),a.action
+    ));
+    wrap.appendChild(c);
+  });
+  return wrap;
+}
+
+// ── LÉGAL ─────────────────────────────────────────
+function renderLegal() {
+  const wrap=d({className:"fade",style:{display:"flex",flexDirection:"column",gap:12}});
+  wrap.appendChild(el("h4",{style:{fontFamily:"'Syne',sans-serif",color:"var(--text)"}},"📡 Alertes réglementaires temps réel"));
+  const lvlC={warning:"#D97706",critical:"#DC2626",info:"#2563EB"};
+  const lvlBg={warning:"#FFFBEB",critical:"#FEF2F2",info:"#EFF6FF"};
+  const lvlIco={warning:"⚠️",critical:"🚨",info:"ℹ️"};
+  ALERTES.forEach(a=>{
+    const c=d({className:"alert-item",style:{background:lvlBg[a.lvl],border:`2px solid ${lvlC[a.lvl]}66`}});
+    const meta=d({className:"alert-meta"});
+    meta.appendChild(s({},lvlIco[a.lvl]));
+    meta.appendChild(s({style:{background:lvlC[a.lvl],color:"white",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700,letterSpacing:".04em"}},a.canton));
+    meta.appendChild(s({style:{fontSize:12,color:"var(--muted)",fontWeight:500}},a.date));
+    c.appendChild(meta);
+    c.appendChild(d({className:"alert-text"},a.txt));
+    c.appendChild(d({className:"alert-action"},"👉 "+a.action));
+    wrap.appendChild(c);
+  });
+
+  const qa=d({style:{borderTop:"2px dashed var(--border)",paddingTop:14}});
+  qa.appendChild(el("h4",{style:{fontFamily:"'Syne',sans-serif",marginBottom:12}},"🤖 Question juridique à l'IA"));
+  const row=d({style:{display:"flex",gap:8,marginBottom:12}});
+  const inpEl=el("input",{type:"text",placeholder:"Ex: Diagnostic amiante obligatoire pour bâtiment de 1985 ?",className:"inp",style:"border-radius:10px;"});
+  inpEl.value=S.legalQ||"";
+  inpEl.addEventListener("input",e=>{ S.legalQ=e.target.value; });
+  inpEl.addEventListener("keydown",async e=>{ if(e.key==="Enter") await doLegal(inpEl); });
+  const askBtn=b({className:"btn btn-sm",style:{flexShrink:0},onClick:()=>doLegal(inpEl)},S.legalLoad?"⏳":"Demander");
+  row.appendChild(inpEl);row.appendChild(askBtn);qa.appendChild(row);
+  if(S.legalRep) {
+    qa.appendChild(d({className:"fade card",style:{fontSize:14,lineHeight:1.6,whiteSpace:"pre-wrap",color:"var(--text)"}},S.legalRep));
+  }
+  wrap.appendChild(qa);
+  return wrap;
+}
+
+async function doLegal(inp) {
+  const q=(inp?inp.value:S.legalQ)||"";
+  if(!q.trim()||S.legalLoad) return;
+  set({legalLoad:true,legalRep:null});
+  await new Promise(r=>setTimeout(r,1500));
+  set({legalLoad:false,legalRep:getAIReply(q)});
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+const RENDERERS={scan:renderScan,f03:renderF03,consol:renderConsol,chat:renderChat,logis:renderLogis,anom:renderAnom,legal:renderLegal};
+
+function render() {
+  const root=document.getElementById("app");
+  root.innerHTML="";
+  const app=d({style:{minHeight:"100vh",background:"var(--surface)"}});
+
+  // ── HEADER
+  const hdr=d({className:"header",style:{display:"flex",justifyContent:"space-between",alignItems:"center"}});
+  const logoWrap=d({style:{display:"flex",alignItems:"center",gap:11}});
+  logoWrap.appendChild(makeLogo(40));
+  const logoText=d({});
+  logoText.appendChild(d({style:{color:"white",fontWeight:800,fontSize:19,letterSpacing:"-.5px",fontFamily:"'Syne',sans-serif",lineHeight:1}},"SwissWasteAI"));
+  logoText.appendChild(d({style:{color:"var(--green-glow)",fontSize:10,marginTop:2,opacity:.85}},"Gestion déchets de chantier · Suisse 🇨🇭"));
+  logoWrap.appendChild(logoText);
+  hdr.appendChild(logoWrap);
+
+  const hdrRight=d({style:{display:"flex",gap:7,alignItems:"center"}});
+  hdrRight.appendChild(d({style:{background:"rgba(74,222,128,.15)",color:"var(--green-glow)",padding:"5px 11px",borderRadius:20,fontSize:11,fontWeight:700,border:"1px solid rgba(74,222,128,.3)"}},
+    d({style:{display:"inline-block",width:7,height:7,borderRadius:"50%",background:"var(--green-glow)",marginRight:5,animation:"pulse 2s infinite"}}),
+    "IA Active"
+  ));
+  hdrRight.appendChild(b({style:{background:"none",border:"none",color:"white",fontSize:24,cursor:"pointer",padding:"0 2px",lineHeight:1},onClick:()=>set({menuOpen:!S.menuOpen})},"☰"));
+  hdr.appendChild(hdrRight);
+  app.appendChild(hdr);
+
+  // ── MENU
+  if(S.menuOpen) {
+    const menu=d({style:{background:"var(--green-dark)",borderBottom:"1px solid rgba(74,222,128,.15)",zIndex:100}});
+    MODULES.forEach(m=>{
+      const mi=b({className:`menu-item ${S.active===m.id?"active":""}`,onClick:()=>set({active:m.id,menuOpen:false})},
+        s({style:{fontSize:20,flexShrink:0}},m.icon),m.label
+      );
+      menu.appendChild(mi);
+    });
+    app.appendChild(menu);
+  }
+
+  // ── CONTENT
+  const content=d({style:{maxWidth:840,margin:"0 auto",padding:"16px 14px"}});
+
+  // Module header
+  const cur=MODULES.find(m=>m.id===S.active);
+  const mhdr=d({className:"module-header"});
+  const mhdrLeft=d({});
+  mhdrLeft.appendChild(el("h2",{style:{display:"flex",alignItems:"center",gap:9}},cur.icon+" "+cur.label));
+  mhdrLeft.appendChild(d({className:"module-header-bar"}));
+  mhdr.appendChild(mhdrLeft);
+  content.appendChild(mhdr);
+
+  // Module card
+  const moduleCard=d({className:"card"});
+  moduleCard.appendChild(RENDERERS[S.active]());
+  content.appendChild(moduleCard);
+
+  // ROI bar
+  const roi=d({className:"roi-banner",style:{marginTop:14}});
+  [["~60'000 CHF","économisés / an"],["ROI 300%","sur 20 chantiers"],["−70%","erreurs de tri"],["−30%","coûts transport"]].forEach(([v,l])=>{
+    const item=d({className:"roi-item",style:{textAlign:"center"}});
+    item.appendChild(d({className:"roi-value"},v));
+    item.appendChild(d({className:"roi-label"},l));
+    roi.appendChild(item);
+  });
+  content.appendChild(roi);
+
+  // Bottom nav
+  const bottomNav=d({className:"bottom-nav"});
+  MODULES.forEach(m=>{
+    const active=S.active===m.id;
+    const navItem=b({className:`bottom-nav-item ${active?"active":""}`,onClick:()=>set({active:m.id,menuOpen:false})},
+      d({className:"nav-icon"},m.icon),
+      d({className:"nav-label"},m.label.split(" ")[0])
+    );
+    bottomNav.appendChild(navItem);
+  });
+
+  app.appendChild(content);
+  app.appendChild(bottomNav);
+  root.appendChild(app);
+}
+
+render();
+</script>
+
+</body>
+</html>
